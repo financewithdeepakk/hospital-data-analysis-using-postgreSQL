@@ -1,0 +1,77 @@
+create table hospital(
+		Hospital_Name varchar (50),
+		Location varchar (50),
+		Department varchar (50),
+		Doctor_Count int,
+		Patient_Count int,
+		Admission_Date date,
+		Discharge_Date date,
+		Medical_Expense numeric (10,2)
+);
+
+select * from hospital;
+
+
+--Q1 total number of patients
+select sum(patient_count) from hospital;
+
+--Q2 average number of doctor per hospital
+select hospital_name, avg(doctor_count) as average_doctor
+from hospital
+group by hospital_name;
+
+--Q3 top 3 departmnet with the higehest number of patients
+select Department, sum(patient_count) as
+total_patients
+from hospital
+group by department
+order by total_patients desc
+limit 3;
+
+--Q4 hospital with the maximum expenses
+select hospital_name, sum(medical_expense) as hospital_expense
+from hospital
+group by hospital_name
+order by hospital_expense desc;
+
+
+-- Q5 longest hospital stay
+select max(discharge_date - admission_date) as longest_stay
+from hospital;
+ 
+--Q6 daily average medical expense
+select hospital_name,
+			avg(
+				medical_expense /
+		nullif(discharge_date - admission_date,0)
+			  ) as avg_expense_perday
+			  from hospital
+			  group by hospital_name;
+
+--Q7 total patient treated per city
+select location,
+		sum(patient_count) as total_patients
+		from hospital
+		group by location
+		order by total_patients desc;
+
+--Q8 average length of stay per department.
+select department,
+		avg(discharge_date - admission_date) as
+		avg_length_of_stay
+		from hospital
+		group by department;
+--Q9 identify the department with the lowest number of patients
+select department, sum(patient_count) as total_patients
+from hospital
+group by department
+order by total_patients asc
+limit 1;
+
+--Q10 monthly medical expenses report 
+SELECT 
+    DATE_TRUNC('month', admission_date) AS month,
+    SUM(medical_expense) AS total_medical_expenses
+FROM hospital
+GROUP BY DATE_TRUNC('month', admission_date)
+ORDER BY month;
